@@ -8,7 +8,7 @@ using Api.Models;
 
 namespace Api.Services
 {
-    public interface EmployeeService
+    public interface IEmployeeService
     {
         List<GetEmployeeDto> GetAll();
 
@@ -16,12 +16,12 @@ namespace Api.Services
     }
 
 
-    public class EmployeeServiceImpl : EmployeeService
+    public class EmployeeServiceImpl : IEmployeeService
     {
         private List<Employee> _employees;
-        private readonly EmployeeMapper employeeMapper;
+        private readonly IEmployeeMapper employeeMapper;
 
-        public EmployeeServiceImpl(EmployeeMapper employeeMapper)
+        public EmployeeServiceImpl(IEmployeeMapper employeeMapper)
         {
             this.employeeMapper = employeeMapper;
             _employees = EmployeeSeeder.Seed();
@@ -38,13 +38,13 @@ namespace Api.Services
         }
     }
 
-    public interface EmployeeMapper
+    public interface IEmployeeMapper
     {
         GetEmployeeDto map(Employee employee);
         List<GetEmployeeDto> map(List<Employee> employees);
     }
 
-    public class EmployeeMapperImpl : EmployeeMapper
+    public class EmployeeMapperImpl : IEmployeeMapper
     {
         public GetEmployeeDto map(Employee employee)
         {

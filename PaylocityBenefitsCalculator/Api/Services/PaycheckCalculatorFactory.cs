@@ -15,9 +15,9 @@ public class PaycheckCalculatorFactory
     public PaycheckCalculatorService CreateDefault()
     {
         // Resolve services from the DI container
-        var baseEmployeeStrategy = _serviceProvider.GetRequiredService<BaseEmployeeCostStrategy>();
-        var baseDependentStrategy = _serviceProvider.GetRequiredService<DependentCostStrategy>();
-        var employeeService = _serviceProvider.GetRequiredService<EmployeeService>();
+        var baseEmployeeStrategy = _serviceProvider.GetRequiredService<IEmployeeCostStrategy>();
+        var baseDependentStrategy = _serviceProvider.GetRequiredService<IDependentCostStrategy>();
+        var employeeService = _serviceProvider.GetRequiredService<IEmployeeService>();
 
         // Compose strategies with decorators
         IEmployeeCostStrategy employeeStrategy =

@@ -2,7 +2,6 @@ using System;
 
 namespace Api.Dtos.Employee;
 
-
  public class GetPaycheckDto
     {
         /// <summary>

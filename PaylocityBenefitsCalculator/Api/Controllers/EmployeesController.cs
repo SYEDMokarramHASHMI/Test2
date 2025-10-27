@@ -11,10 +11,10 @@ namespace Api.Controllers;
 [Route("api/v1/[controller]")]
 public class EmployeesController : ControllerBase
 {
-    private readonly EmployeeService employeeService;
+    private readonly IEmployeeService employeeService;
     private readonly PaycheckCalculatorService paycheckCalculator;
 
-    public EmployeesController(EmployeeService employeeService, PaycheckCalculatorService paycheckCalculator)
+    public EmployeesController(IEmployeeService employeeService, PaycheckCalculatorService paycheckCalculator)
     {
         this.employeeService = employeeService;
         this.paycheckCalculator = paycheckCalculator;

@@ -7,8 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 // Register base strategies for the factory to use
-builder.Services.AddScoped<BaseEmployeeCostStrategy>();
-builder.Services.AddScoped<DependentCostStrategy>();
+builder.Services.AddScoped<IEmployeeCostStrategy, BaseEmployeeCostStrategy>();
+builder.Services.AddScoped<IDependentCostStrategy, DependentCostStrategy>();
 
 // Register the factory itself
 builder.Services.AddScoped<PaycheckCalculatorFactory>();
@@ -20,9 +20,9 @@ builder.Services.AddScoped<PaycheckCalculatorService>(provider =>
     return factory.CreateDefault();
 });
 
-builder.Services.AddSingleton<Api.Services.EmployeeService, Api.Services.EmployeeServiceImpl>();
-builder.Services.AddSingleton<Api.Services.DependentService, Api.Services.DependentServiceImpl>();
-builder.Services.AddSingleton<Api.Services.EmployeeMapper, Api.Services.EmployeeMapperImpl>();
+builder.Services.AddSingleton<Api.Services.IEmployeeService, Api.Services.EmployeeServiceImpl>();
+builder.Services.AddSingleton<Api.Services.IDependentService, Api.Services.DependentServiceImpl>();
+builder.Services.AddSingleton<Api.Services.IEmployeeMapper, Api.Services.EmployeeMapperImpl>();
 
 
 builder.Services.AddControllers();

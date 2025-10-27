@@ -10,9 +10,9 @@ namespace Api.Controllers;
 [Route("api/v1/[controller]")]
 public class DependentsController : ControllerBase
 {
-    private readonly DependentService _dependentService;
+    private readonly IDependentService _dependentService;
 
-    public DependentsController(DependentService dependentService)
+    public DependentsController(IDependentService dependentService)
     {
         _dependentService = dependentService;
     }

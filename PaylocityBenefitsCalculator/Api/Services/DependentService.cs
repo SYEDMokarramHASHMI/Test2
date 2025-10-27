@@ -7,7 +7,7 @@ using Api.Models;
 
 namespace Api.Services
 {
-    public interface DependentService
+    public interface IDependentService
     {
         GetDependentDto Get(int id);
         
@@ -15,10 +15,10 @@ namespace Api.Services
 
     }
 
-    public class DependentServiceImpl : DependentService
+    public class DependentServiceImpl : IDependentService
     {
-        private readonly EmployeeService _employeeService;
-        public DependentServiceImpl(EmployeeService employeeService)
+        private readonly IEmployeeService _employeeService;
+        public DependentServiceImpl(IEmployeeService employeeService)
         {
             _employeeService = employeeService;
         }

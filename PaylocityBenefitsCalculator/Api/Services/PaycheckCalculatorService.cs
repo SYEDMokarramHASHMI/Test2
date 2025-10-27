@@ -11,18 +11,18 @@ namespace Api.Services
     {
         GetPaycheckDto Calculate(int id);
     }
-    
+
     public class PaycheckCalculatorServiceImpl : PaycheckCalculatorService
     {
-       private readonly IEmployeeCostStrategy _employeeStrategy;
+        private readonly IEmployeeCostStrategy _employeeStrategy;
         private readonly IDependentCostStrategy _dependentStrategy;
-        private readonly EmployeeService employeeService;
+        private readonly IEmployeeService employeeService;
         private const int PaychecksPerYear = 26;
 
         public PaycheckCalculatorServiceImpl(
             IEmployeeCostStrategy employeeStrategy,
             IDependentCostStrategy dependentStrategy,
-            EmployeeService employeeService)
+            IEmployeeService employeeService)
         {
             _employeeStrategy = employeeStrategy;
             _dependentStrategy = dependentStrategy;
@@ -32,10 +32,10 @@ namespace Api.Services
         public GetPaycheckDto Calculate(int employeeId)
         {
             var employee = employeeService.Get(employeeId);
+            var employeeCostPerYear = _employeeStrategy.CalculateAnnualCost(employee);
+            var dependentsCostPerYear = _dependentStrategy.CalculateAnnualCost(employee);
 
-            var annualBenefitCost =
-                _employeeStrategy.CalculateAnnualCost(employee) +
-                _dependentStrategy.CalculateAnnualCost(employee);
+            var annualBenefitCost = employeeCostPerYear + dependentsCostPerYear;
 
             var grossPerPaycheck = Math.Round(employee.Salary / PaychecksPerYear, 2);
             var deductionPerPaycheck = Math.Round(annualBenefitCost / PaychecksPerYear, 2);
@@ -48,7 +48,7 @@ namespace Api.Services
                 AnnualBenefitCost = annualBenefitCost,
                 GrossPerPaycheck = grossPerPaycheck,
                 DeductionPerPaycheck = deductionPerPaycheck,
-                NetPerPaycheck = netPerPaycheck
+                NetPerPaycheck = netPerPaycheck,
             };
         }
     }
