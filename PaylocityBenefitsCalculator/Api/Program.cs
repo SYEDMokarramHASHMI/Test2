@@ -10,9 +10,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddScoped<IEmployeeCostStrategy, BaseEmployeeCostStrategy>();
 builder.Services.AddScoped<IDependentCostStrategy, DependentCostStrategy>();
 
-// Register the factory itself
-builder.Services.AddScoped<PaycheckCalculatorFactory>();
-
 // Register PaycheckCalculatorService using the factory
 builder.Services.AddScoped<PaycheckCalculatorService>(provider =>
 {

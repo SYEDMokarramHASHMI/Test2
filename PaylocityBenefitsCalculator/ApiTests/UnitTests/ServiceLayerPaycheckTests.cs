@@ -5,6 +5,7 @@ using Api.Dtos.Employee;
 using Api.Models;
 using Api.Services;
 using Api.Services.Strategies;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit;
 
@@ -12,46 +13,50 @@ namespace ApiTests.UnitTests
 {
     public class ServiceLayerPaycheckTests
     {
-
         public ServiceLayerPaycheckTests()
         {
+        }
 
+        private PaycheckCalculatorServiceImpl SetupPaycheckCalculatorService(IEmployeeService employeeService)
+        {
+            var baseEmployeeStrategy = new BaseEmployeeCostStrategy();
+            var employeeStrategy = new HighEarnerCostDecorator(baseEmployeeStrategy);
+            var baseDependentStrategy = new DependentCostStrategy();
+            var dependentStrategy = new DependentOverFiftyDecorator(baseDependentStrategy);
+
+            return new PaycheckCalculatorServiceImpl(employeeStrategy, dependentStrategy, employeeService);
         }
 
         [Fact]
         public void Calculate_WithMockedEmployeeId1_ReturnsExpectedValues()
         {
+            var employeeServiceMock = new Mock<IEmployeeService>();
+            int employeeId = 1;
             GetEmployeeDto _testEmployee = new GetEmployeeDto
             {
-                Id = 1,
+                Id = employeeId,
                 FirstName = "LeBron",
                 LastName = "James",
                 Salary = 75420.99m,
                 DateOfBirth = new DateTime(1984, 12, 30),
                 Dependents = new List<Api.Dtos.Dependent.GetDependentDto>()
             };
-            decimal _employeeCost = 1000m;
-            decimal _dependentCost = 500m;
+            employeeServiceMock.Setup(s => s.Get(employeeId)).Returns(_testEmployee);
 
-            Mock<IEmployeeService> _mockEmployeeService = new Mock<IEmployeeService>(); ;
-            _mockEmployeeService.Setup(s => s.Get(1)).Returns(_testEmployee);
-
-            Mock<IEmployeeCostStrategy> _mockEmployeeStrategy = new Mock<IEmployeeCostStrategy>();
-            _mockEmployeeStrategy.Setup(s => s.CalculateAnnualCost(It.IsAny<GetEmployeeDto>()))
-                               .Returns(_employeeCost);
-            Mock<IDependentCostStrategy> _mockDependentStrategy = new Mock<IDependentCostStrategy>();
-            _mockDependentStrategy.Setup(s => s.CalculateAnnualCost(It.IsAny<GetEmployeeDto>()))
-                                .Returns(_dependentCost); ;
-
-            // Arrange
-            var calculator = new PaycheckCalculatorServiceImpl(
-                _mockEmployeeStrategy.Object,
-                _mockDependentStrategy.Object,
-                _mockEmployeeService.Object
-            );
+            // Arrange: mock IServiceProvider
+            var serviceProviderMock = new Mock<IServiceProvider>();
+            serviceProviderMock
+                .Setup(sp => sp.GetService(typeof(IEmployeeService)))
+                .Returns(employeeServiceMock.Object);
 
             // Act
-            var result = calculator.Calculate(1);
+            var calculator = this.SetupPaycheckCalculatorService(employeeServiceMock.Object);
+
+            decimal _employeeCost = 12000m;
+            decimal _dependentCost = 0;
+
+            // Act
+            var result = calculator.Calculate(employeeId);
 
             // Calculate expected values
             decimal expectedAnnualBenefit = _employeeCost + _dependentCost;
@@ -68,14 +73,15 @@ namespace ApiTests.UnitTests
             Assert.Equal(expectedNetPerPaycheck, result.NetPerPaycheck);
 
             // Verify mock interactions
-            _mockEmployeeService.Verify(s => s.Get(1), Times.Once);
-            _mockEmployeeStrategy.Verify(s => s.CalculateAnnualCost(It.Is<GetEmployeeDto>(e => e.Id == 1)), Times.Once);
-            _mockDependentStrategy.Verify(s => s.CalculateAnnualCost(It.Is<GetEmployeeDto>(e => e.Id == 1)), Times.Once);
+            employeeServiceMock.Verify(s => s.Get(employeeId), Times.Once);
+            //baseEmployeeStrategyMock.Verify(s => s.CalculateAnnualCost(It.Is<GetEmployeeDto>(e => e.Id == 1)), Times.Once);
+            //baseDependentStrategyMock.Verify(s => s.CalculateAnnualCost(It.Is<GetEmployeeDto>(e => e.Id == 1)), Times.Once);
         }
 
         [Fact]
         public void Calculate_Verify_With_Dependents_ReturnsExpectedValues()
         {
+            var employeeServiceMock = new Mock<IEmployeeService>();
             int employeeId = 2;
             GetEmployeeDto _testEmployee = new GetEmployeeDto()
             {
@@ -112,25 +118,19 @@ namespace ApiTests.UnitTests
                         }
                     }
             };
-            decimal _employeeCost = 1000m;
-            decimal _dependentCost = 500m;
 
-            Mock<IEmployeeService> _mockEmployeeService = new Mock<IEmployeeService>(); ;
-            _mockEmployeeService.Setup(s => s.Get(employeeId)).Returns(_testEmployee);
+            employeeServiceMock.Setup(s => s.Get(employeeId)).Returns(_testEmployee);
 
-            Mock<IEmployeeCostStrategy> _mockEmployeeStrategy = new Mock<IEmployeeCostStrategy>();
-            _mockEmployeeStrategy.Setup(s => s.CalculateAnnualCost(It.IsAny<GetEmployeeDto>()))
-                               .Returns(_employeeCost);
-            Mock<IDependentCostStrategy> _mockDependentStrategy = new Mock<IDependentCostStrategy>();
-            _mockDependentStrategy.Setup(s => s.CalculateAnnualCost(It.IsAny<GetEmployeeDto>()))
-                                .Returns(_dependentCost); ;
+            var serviceProviderMock = new Mock<IServiceProvider>();
+            serviceProviderMock
+                .Setup(sp => sp.GetService(typeof(IEmployeeService)))
+                .Returns(employeeServiceMock.Object);
 
-            // Arrange
-            var calculator = new PaycheckCalculatorServiceImpl(
-                _mockEmployeeStrategy.Object,
-                _mockDependentStrategy.Object,
-                _mockEmployeeService.Object
-            );
+            // Act
+            var calculator = this.SetupPaycheckCalculatorService(employeeServiceMock.Object);
+
+            decimal _employeeCost = 12000m + 1847.30m;
+            decimal _dependentCost = 21600m;
 
             // Act
             var result = calculator.Calculate(employeeId);
@@ -142,7 +142,7 @@ namespace ApiTests.UnitTests
             decimal expectedNetPerPaycheck = Math.Round(expectedGrossPerPaycheck - expectedDeductionPerPaycheck, 2);
 
             // Assert
-            Assert.Equal(1, result.EmployeeId);
+            Assert.Equal(employeeId, result.EmployeeId);
             Assert.Equal($"{_testEmployee.FirstName} {_testEmployee.LastName}", result.EmployeeName);
             Assert.Equal(expectedAnnualBenefit, result.AnnualBenefitCost);
             Assert.Equal(expectedGrossPerPaycheck, result.GrossPerPaycheck);
@@ -150,9 +150,72 @@ namespace ApiTests.UnitTests
             Assert.Equal(expectedNetPerPaycheck, result.NetPerPaycheck);
 
             // Verify mock interactions
-            _mockEmployeeService.Verify(s => s.Get(1), Times.Once);
-            _mockEmployeeStrategy.Verify(s => s.CalculateAnnualCost(It.Is<GetEmployeeDto>(e => e.Id == employeeId)), Times.Once);
-            _mockDependentStrategy.Verify(s => s.CalculateAnnualCost(It.Is<GetEmployeeDto>(e => e.Id == employeeId)), Times.Once);
+            employeeServiceMock.Verify(s => s.Get(employeeId), Times.Once);
+            //_mockEmployeeStrategy.Verify(s => s.CalculateAnnualCost(It.Is<GetEmployeeDto>(e => e.Id == employeeId)), Times.Once);
+            //_mockDependentStrategy.Verify(s => s.CalculateAnnualCost(It.Is<GetEmployeeDto>(e => e.Id == employeeId)), Times.Once);
+        }
+
+        [Fact]
+        public void Calculate_Verify_With_DependentsOver50_ReturnsExpectedValues()
+        {
+
+            var employeeServiceMock = new Mock<IEmployeeService>();
+
+            int employeeId = 3;
+            GetEmployeeDto _testEmployee = new GetEmployeeDto()
+            {
+                Id = 3,
+                FirstName = "Michael",
+                LastName = "Jordan",
+                Salary = 143211.12m,
+                DateOfBirth = new DateTime(1963, 2, 17),
+                Dependents = new List<GetDependentDto>
+                {
+                    new()
+                    {
+                        Id = 4,
+                        FirstName = "DP",
+                        LastName = "Jordan",
+                        Relationship = Relationship.DomesticPartner,
+                        DateOfBirth = new DateTime(1974, 1, 2)
+                    }
+                }
+            };
+
+            employeeServiceMock.Setup(s => s.Get(employeeId)).Returns(_testEmployee);
+
+            var serviceProviderMock = new Mock<IServiceProvider>();
+            serviceProviderMock
+                .Setup(sp => sp.GetService(typeof(IEmployeeService)))
+                .Returns(employeeServiceMock.Object);
+
+            // Act
+            var calculator = this.SetupPaycheckCalculatorService(employeeServiceMock.Object);
+
+            decimal _employeeCost = 12000m + 2864.22m;
+            decimal _dependentCost = 7200m + 2400m;
+
+            // Act
+            var result = calculator.Calculate(employeeId);
+
+            // Calculate expected values
+            decimal expectedAnnualBenefit = _employeeCost + _dependentCost;
+            decimal expectedGrossPerPaycheck = Math.Round(_testEmployee.Salary / 26, 2);
+            decimal expectedDeductionPerPaycheck = Math.Round(expectedAnnualBenefit / 26, 2);
+            decimal expectedNetPerPaycheck = Math.Round(expectedGrossPerPaycheck - expectedDeductionPerPaycheck, 2);
+
+            // Assert
+            Assert.Equal(employeeId, result.EmployeeId);
+            Assert.Equal($"{_testEmployee.FirstName} {_testEmployee.LastName}", result.EmployeeName);
+            Assert.Equal(expectedAnnualBenefit, result.AnnualBenefitCost);
+            Assert.Equal(expectedGrossPerPaycheck, result.GrossPerPaycheck);
+            Assert.Equal(expectedDeductionPerPaycheck, result.DeductionPerPaycheck);
+            Assert.Equal(expectedNetPerPaycheck, result.NetPerPaycheck);
+
+            // Verify mock interactions
+            employeeServiceMock.Verify(s => s.Get(employeeId), Times.Once);
+            //_mockEmployeeStrategy.Verify(s => s.CalculateAnnualCost(It.Is<GetEmployeeDto>(e => e.Id == employeeId)), Times.Once);
+            //_mockDependentStrategy.Verify(s => s.CalculateAnnualCost(It.Is<GetEmployeeDto>(e => e.Id == employeeId)), Times.Once);
         }
 
     }

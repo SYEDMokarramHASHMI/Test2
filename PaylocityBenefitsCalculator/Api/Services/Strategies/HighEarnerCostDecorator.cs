@@ -24,6 +24,6 @@ public class HighEarnerCostDecorator : IEmployeeCostStrategy
         {
             cost += employee.Salary * ExtraRate;
         }
-        return cost;
+        return Math.Round(cost, 2);
     }
 }

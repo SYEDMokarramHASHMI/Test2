@@ -35,7 +35,7 @@ namespace Api.Services
             var employeeCostPerYear = _employeeStrategy.CalculateAnnualCost(employee);
             var dependentsCostPerYear = _dependentStrategy.CalculateAnnualCost(employee);
 
-            var annualBenefitCost = employeeCostPerYear + dependentsCostPerYear;
+            var annualBenefitCost = Math.Round(employeeCostPerYear + dependentsCostPerYear, 2);
 
             var grossPerPaycheck = Math.Round(employee.Salary / PaychecksPerYear, 2);
             var deductionPerPaycheck = Math.Round(annualBenefitCost / PaychecksPerYear, 2);

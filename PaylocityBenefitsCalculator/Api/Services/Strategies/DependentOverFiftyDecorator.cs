@@ -27,7 +27,7 @@ public class DependentOverFiftyDecorator : IDependentCostStrategy
         });
 
         var extraAnnual = overFiftyCount * ExtraMonthlyCost * 12;
-        return baseCost + extraAnnual;
+        return Math.Round(baseCost + extraAnnual, 2);
     }
 
     private int CalculateAge(DateTime dob)
