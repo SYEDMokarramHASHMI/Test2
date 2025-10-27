@@ -106,5 +106,30 @@ public class EmployeeIntegrationTests : IntegrationTest
         var response = await HttpClient.GetAsync($"/api/v1/employees/{int.MinValue}");
         await response.ShouldReturn(HttpStatusCode.NotFound);
     }
-}
 
+    [Fact]
+    public async Task WhenAskedForEmployeePaycheck_ShouldReturnCorrectPaycheckDetails()
+    {
+        // ARRANGE
+        // Employee 1: Salary $75,420.99, 0 dependents.
+        // Annual benefit cost: $1,000 (base employee cost). No high-earner surcharge.
+        // Per-paycheck gross: $75,420.99 / 26 = $2900.81
+        // Per-paycheck deduction: $1,000 / 26 = $38.46
+        // Per-paycheck net: $2900.81 - $38.46 = $2862.35
+        var expectedPaycheck = new GetPaycheckDto
+        {
+            EmployeeId = 1,
+            EmployeeName = "LeBron James",
+            AnnualBenefitCost = 1000m,
+            GrossPerPaycheck = 2900.81m,
+            DeductionPerPaycheck = 38.46m,
+            NetPerPaycheck = 2862.35m
+        };
+
+        // ACT
+        var response = await HttpClient.GetAsync("/api/v1/employees/1/paycheck");
+
+        // ASSERT
+        await response.ShouldReturn(HttpStatusCode.OK, expectedPaycheck);
+    }
+}
