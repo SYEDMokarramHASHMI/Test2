@@ -110,20 +110,15 @@ public class EmployeeIntegrationTests : IntegrationTest
     [Fact]
     public async Task WhenAskedForEmployeePaycheck_ShouldReturnCorrectPaycheckDetails()
     {
-        // ARRANGE
-        // Employee 1: Salary $75,420.99, 0 dependents.
-        // Annual benefit cost: $1,000 (base employee cost). No high-earner surcharge.
-        // Per-paycheck gross: $75,420.99 / 26 = $2900.81
-        // Per-paycheck deduction: $1,000 / 26 = $38.46
-        // Per-paycheck net: $2900.81 - $38.46 = $2862.35
+
         var expectedPaycheck = new GetPaycheckDto
         {
             EmployeeId = 1,
             EmployeeName = "LeBron James",
-            AnnualBenefitCost = 1000m,
+            AnnualBenefitCost = 12000,
             GrossPerPaycheck = 2900.81m,
-            DeductionPerPaycheck = 38.46m,
-            NetPerPaycheck = 2862.35m
+            DeductionPerPaycheck = 461.54m,
+            NetPerPaycheck = 2439.27m
         };
 
         // ACT

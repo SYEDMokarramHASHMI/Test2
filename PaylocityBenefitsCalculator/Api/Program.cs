@@ -13,7 +13,7 @@ builder.Services.AddScoped<IDependentCostStrategy, DependentCostStrategy>();
 // Register PaycheckCalculatorService using the factory
 builder.Services.AddScoped<PaycheckCalculatorService>(provider =>
 {
-    var factory = provider.GetRequiredService<PaycheckCalculatorFactory>();
+    var factory = new PaycheckCalculatorFactory(provider);
     return factory.CreateDefault();
 });
 
