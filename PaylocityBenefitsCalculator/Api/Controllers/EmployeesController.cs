@@ -61,9 +61,9 @@ public class EmployeesController : ControllerBase
 
     [SwaggerOperation(Summary = "Get employee PayCheck Details")]
     [HttpGet("{id}/paycheck")]
-    public async Task<ActionResult<ApiResponse<GetPaycheckDto>>> GetPayCheckDetails(int employeeId)
+    public async Task<ActionResult<ApiResponse<GetPaycheckDto>>> GetPayCheckDetails(int id)
     {
-        var paycheckDetails = this.paycheckCalculator.Calculate(employeeId);
+        var paycheckDetails = this.paycheckCalculator.Calculate(id);
         var result = new ApiResponse<GetPaycheckDto>
         {
             Data = paycheckDetails,

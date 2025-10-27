@@ -6,23 +6,24 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddScoped<IEmployeeCostStrategy, BaseEmployeeCostStrategy>();
-builder.Services.AddScoped(provider =>
+// Register base strategies for the factory to use
+builder.Services.AddScoped<BaseEmployeeCostStrategy>();
+builder.Services.AddScoped<DependentCostStrategy>();
+
+// Register the factory itself
+builder.Services.AddScoped<PaycheckCalculatorFactory>();
+
+// Register PaycheckCalculatorService using the factory
+builder.Services.AddScoped<PaycheckCalculatorService>(provider =>
 {
-    var factory = new PaycheckCalculatorFactory();
+    var factory = provider.GetRequiredService<PaycheckCalculatorFactory>();
     return factory.CreateDefault();
 });
 
-
-builder.Services.AddScoped<IDependentCostStrategy, DependentCostStrategy>();
-//builder.Services.Decorate<IDependentCostStrategy, DependentOverFiftyDecorator>();
-
-builder.Services.AddScoped<PaycheckCalculatorService, PaycheckCalculatorServiceImpl>();
-builder.Services.AddScoped<PaycheckCalculatorFactory>();
-
 builder.Services.AddSingleton<Api.Services.EmployeeService, Api.Services.EmployeeServiceImpl>();
-builder.Services.AddSingleton<Api.Services.PaycheckCalculatorService, Api.Services.PaycheckCalculatorServiceImpl>();
 builder.Services.AddSingleton<Api.Services.DependentService, Api.Services.DependentServiceImpl>();
+builder.Services.AddSingleton<Api.Services.EmployeeMapper, Api.Services.EmployeeMapperImpl>();
+
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

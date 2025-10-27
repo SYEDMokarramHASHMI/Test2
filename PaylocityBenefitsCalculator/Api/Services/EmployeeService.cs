@@ -18,29 +18,93 @@ namespace Api.Services
 
     public class EmployeeServiceImpl : EmployeeService
     {
-        private List<GetEmployeeDto> _employees;
+        private List<Employee> _employees;
+        private readonly EmployeeMapper employeeMapper;
 
-        public EmployeeServiceImpl()
+        public EmployeeServiceImpl(EmployeeMapper employeeMapper)
         {
+            this.employeeMapper = employeeMapper;
             _employees = EmployeeSeeder.Seed();
         }
 
         public GetEmployeeDto Get(int id)
         {
-            return this._employees.FirstOrDefault(e => e.Id == id);
+            return this.employeeMapper.map( this._employees.FirstOrDefault(e => e.Id == id) );
         }
 
         public List<GetEmployeeDto> GetAll()
         {
-            return this._employees;
+            return this.employeeMapper.map(this._employees);
+        }
+    }
+
+    public interface EmployeeMapper
+    {
+        GetEmployeeDto map(Employee employee);
+        List<GetEmployeeDto> map(List<Employee> employees);
+    }
+
+    public class EmployeeMapperImpl : EmployeeMapper
+    {
+        public GetEmployeeDto map(Employee employee)
+        {
+            if(employee == null)
+            {
+                return null;
+            }
+            return new GetEmployeeDto
+            {
+                Id = employee.Id,
+                FirstName = employee.FirstName,
+                LastName = employee.LastName,
+                Salary = employee.Salary,
+                DateOfBirth = employee.DateOfBirth,
+                Dependents = this.mapDependents(employee.Dependents)
+            };
+        }
+
+        public List<GetEmployeeDto> map(List<Employee> employees)
+        {
+            List<GetEmployeeDto> dtos = new List<GetEmployeeDto>();
+            foreach (var employee in employees)
+            {
+                dtos.Add(map(employee));
+            }
+            return dtos;
+        }
+
+        private GetDependentDto mapDependents(Dependent dependent)
+        {
+            if (dependent == null)
+            {
+                return null;
+            }
+            return new GetDependentDto
+            {
+                Id = dependent.Id,
+                FirstName = dependent.FirstName,
+                LastName = dependent.LastName,
+                Relationship = dependent.Relationship,
+                DateOfBirth = dependent.DateOfBirth
+            };
+        }
+        
+        private List<GetDependentDto> mapDependents(ICollection<Dependent> dependents)
+        {
+            List<GetDependentDto> dtos = new List<GetDependentDto>();
+            foreach (var dependent in dependents)
+            {
+                dtos.Add(mapDependents(dependent));
+            }
+            return dtos;
         }
     }
 
     internal class EmployeeSeeder
     {
-        public static List<GetEmployeeDto> Seed()
+        public static List<Employee> Seed()
         {
-             var employees = new List<GetEmployeeDto>
+            var employees = new List<Employee>
                 {
                     new()
                     {
@@ -57,7 +121,7 @@ namespace Api.Services
                         LastName = "Morant",
                         Salary = 92365.22m,
                         DateOfBirth = new DateTime(1999, 8, 10),
-                        Dependents = new List<GetDependentDto>
+                        Dependents = new List<Dependent>
                         {
                             new()
                             {
@@ -92,7 +156,7 @@ namespace Api.Services
                         LastName = "Jordan",
                         Salary = 143211.12m,
                         DateOfBirth = new DateTime(1963, 2, 17),
-                        Dependents = new List<GetDependentDto>
+                        Dependents = new List<Dependent>
                         {
                             new()
                             {
