@@ -1,20 +1,28 @@
-using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
 using Api.Dtos.Dependent;
 using Api.Dtos.Employee;
 using Api.Models;
+using Microsoft.AspNetCore.Mvc.Testing;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace ApiTests.IntegrationTests;
 
-public class EmployeeIntegrationTests : IntegrationTest
+public class EmployeeIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
 {
+    private readonly HttpClient _client;
+    public EmployeeIntegrationTests(WebApplicationFactory<Program> factory)
+    {
+        _client = factory.CreateClient();
+    }
+
     [Fact]
     public async Task WhenAskedForAllEmployees_ShouldReturnAllEmployees()
     {
-        var response = await HttpClient.GetAsync("/api/v1/employees");
+        var response = await _client.GetAsync("/api/v1/employees");
         var employees = new List<GetEmployeeDto>
         {
             new()
@@ -87,7 +95,7 @@ public class EmployeeIntegrationTests : IntegrationTest
     //task: make test pass
     public async Task WhenAskedForAnEmployee_ShouldReturnCorrectEmployee()
     {
-        var response = await HttpClient.GetAsync("/api/v1/employees/1");
+        var response = await _client.GetAsync("/api/v1/employees/1");
         var employee = new GetEmployeeDto
         {
             Id = 1,
@@ -103,7 +111,7 @@ public class EmployeeIntegrationTests : IntegrationTest
     //task: make test pass
     public async Task WhenAskedForANonexistentEmployee_ShouldReturn404()
     {
-        var response = await HttpClient.GetAsync($"/api/v1/employees/{int.MinValue}");
+        var response = await _client.GetAsync($"/api/v1/employees/{int.MinValue}");
         await response.ShouldReturn(HttpStatusCode.NotFound);
     }
 
@@ -122,7 +130,7 @@ public class EmployeeIntegrationTests : IntegrationTest
         };
 
         // ACT
-        var response = await HttpClient.GetAsync("/api/v1/employees/1/paycheck");
+        var response = await _client.GetAsync("/api/v1/employees/1/paycheck");
 
         // ASSERT
         await response.ShouldReturn(HttpStatusCode.OK, expectedPaycheck);

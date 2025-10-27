@@ -8,7 +8,7 @@ namespace Api.Services.Strategies;
 
 public class DependentCostStrategy : IDependentCostStrategy
 {
-    private const decimal MonthlyDependentCost = 600m;
+    private static readonly decimal MonthlyDependentCost = 600m;
 
     public decimal CalculateAnnualCost(GetEmployeeDto employee)
     {
